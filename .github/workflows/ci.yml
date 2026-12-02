@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ clang
+      - name: Run standalone host tests (g++)
+        run: CXX=g++ sh tests/host/run.sh
+      - name: Run standalone host tests (clang++ UBSan)
+        run: CXX=clang++ CXXFLAGS="-fsanitize=undefined -fno-sanitize-recover=all" sh tests/host/run.sh
+      - name: Run CMake host-tests preset
+        run: |
+          cmake --preset host-tests
+          cmake --build --preset host-tests
+          ctest --preset host-tests --output-on-failure
+
+  arm-none-eabi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM toolchain and build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Fetch LVGL sources
+        run: sh tools/fetch_lvgl.sh
+      - name: Build ARM static library and report size
+        run: |
+          cmake --preset arm-none-eabi
+          cmake --build --preset arm-none-eabi
+          arm-none-eabi-size -t build/arm-none-eabi/libpagekit.a

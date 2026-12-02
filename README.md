@@ -1,5 +1,7 @@
 # lvgl-pagekit
 
+[![CI](https://github.com/zijueyi1/lvgl-pagekit/actions/workflows/ci.yml/badge.svg)](https://github.com/zijueyi1/lvgl-pagekit/actions/workflows/ci.yml)
+
 A page navigation kernel for LVGL products: it owns the page lifecycle, the
 navigation history, the transition animations and the pointer gesture that drives
 them, so product code only declares pages and asks for a route.
