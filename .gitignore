@@ -1,0 +1,21 @@
+# Build trees
+build/
+out/
+cmake-build-*/
+
+# Toolchain / editor droppings
+compile_commands.json
+.cache/
+.DS_Store
+*.o
+*.a
+*.d
+*.swp
+
+# The LVGL tree is a dependency, not source: fetched by tools/fetch_lvgl.sh and
+# linked or cloned into third_party/lvgl. Never committed - 121 MB of third-party
+# code in this repository is a clone tax with no upside.
+third_party/lvgl
+
+# Generated demo artefacts: BMPs are re-shot locally with --shot, never committed.
+docs/img/*.bmp

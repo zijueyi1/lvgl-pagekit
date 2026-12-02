@@ -1,0 +1,86 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "host-sdl",
+      "displayName": "Host / SDL2 (Debug)",
+      "description": "Desktop build used for the 480x320 simulation target",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-sdl",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "PAGEKIT_BUILD_DEMOS": "ON"
+      }
+    },
+    {
+      "name": "host-sdl-release",
+      "displayName": "Host / SDL2 (Release)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-sdl-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "PAGEKIT_BUILD_DEMOS": "ON"
+      }
+    },
+    {
+      "name": "host-sdl-asan",
+      "displayName": "Host / SDL2 (ASan + UBSan)",
+      "description": "Same objects, memory and UB instrumentation enabled; used before every commit that touches the router",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-sdl-asan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PAGEKIT_BUILD_DEMOS": "ON",
+        "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
+    },
+    {
+      "name": "host-tests",
+      "displayName": "Host / Behavioral Tests (LVGL stubs)",
+      "description": "Standalone host behavioral suite compiled against minimal LVGL stubs",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-tests",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PAGEKIT_BUILD_DEMOS": "OFF",
+        "PAGEKIT_BUILD_TESTS": "ON",
+        "PAGEKIT_USE_LVGL_STUBS": "ON",
+        "PAGEKIT_WERROR": "ON"
+      }
+    },
+    {
+      "name": "arm-none-eabi",
+      "displayName": "Target / arm-none-eabi (no demos)",
+      "description": "Cross build for the board variant; requires arm-none-eabi-gcc on PATH",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/arm-none-eabi",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "PAGEKIT_BUILD_DEMOS": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "host-sdl", "configurePreset": "host-sdl" },
+    { "name": "host-sdl-release", "configurePreset": "host-sdl-release" },
+    { "name": "host-sdl-asan", "configurePreset": "host-sdl-asan" },
+    { "name": "host-tests", "configurePreset": "host-tests" },
+    { "name": "arm-none-eabi", "configurePreset": "arm-none-eabi" }
+  ],
+  "testPresets": [
+    {
+      "name": "host-tests",
+      "configurePreset": "host-tests",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}
