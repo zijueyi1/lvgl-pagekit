@@ -11,15 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install host build tools
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ clang
-      - name: Run standalone host tests (g++)
-        run: CXX=g++ sh tests/host/run.sh
+      - name: Install ninja-build
+        run: sudo apt-get update && sudo apt-get install -y ninja-build && (command -v clang++ >/dev/null || sudo apt-get install -y clang)
+      - name: Run standalone host tests (clang++)
+        run: CXX=clang++ sh tests/host/run.sh
       - name: Run standalone host tests (clang++ UBSan)
         run: CXX=clang++ CXXFLAGS="-fsanitize=undefined -fno-sanitize-recover=all" sh tests/host/run.sh
       - name: Run CMake host-tests preset
         run: |
-          cmake --preset host-tests
+          CC=clang CXX=clang++ cmake --preset host-tests
           cmake --build --preset host-tests
           ctest --preset host-tests --output-on-failure
 

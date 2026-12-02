@@ -256,7 +256,10 @@ lv_event_dsc_t* lv_obj_add_event_cb(lv_obj_t* obj, lv_event_cb_t event_cb,
 
 lv_event_code_t lv_event_get_code(lv_event_t* e)
 {
-    return e != nullptr ? e->code : LV_EVENT_ALL;
+    if (e == nullptr) {
+        return static_cast<lv_event_code_t>(LV_EVENT_ALL);
+    }
+    return e->code;
 }
 
 lv_obj_t* lv_event_get_current_target(lv_event_t* e)
